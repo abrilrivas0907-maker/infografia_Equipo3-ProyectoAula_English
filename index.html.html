@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Apps English - Notebook Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Handwritten fonts for the notebook style -->
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Patrick Hand', cursive; /* Main handwritten font */
+            background-color: #f0fdfa; /* Soft teal background */
+            /* Abstract background decoration */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(253, 164, 175, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(253, 224, 71, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.2) 0%, transparent 60%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            perspective: 1500px; /* 3D perspective */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+
+        /* Container for the paper */
+        .paper-container {
+            width: 100%;
+            max-width: 950px;
+            position: relative;
+            transform-style: preserve-3d;
+            /* Floating animation */
+            animation: floatPaper 6s ease-in-out infinite;
+        }
+
+        /* The physical notebook paper */
+        .notebook-paper {
+            background-color: #fff;
+            width: 100%;
+            min-height: 1500px;
+            position: relative;
+            box-shadow: 
+                0 1px 1px rgba(0,0,0,0.15), 
+                0 10px 0 -5px #eee, 
+                0 10px 1px -4px rgba(0,0,0,0.15), 
+                0 20px 0 -10px #eee, 
+                0 20px 1px -9px rgba(0,0,0,0.15),
+                20px 30px 50px rgba(0,0,0,0.2); /* Long 3D shadow */
+            border-radius: 5px;
+            padding: 4rem 3rem 4rem 5rem; /* Extra padding left for holes */
+            
+            /* Notebook lines texture */
+            background-image: 
+                linear-gradient(#99f6e4 1px, transparent 1px), /* Horizontal lines */
+                linear-gradient(90deg, #f87171 1px, transparent 1px); /* Red margin */
+            background-size: 100% 2rem, 100% 100%;
+            background-position: 0 1.5rem, 4rem 0;
+            
+            transition: transform 0.1s ease-out; /* Smooth movement */
+        }
+
+        /* Paper holes */
+        .notebook-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 1.5rem;
+            height: 100%;
+            width: 10px;
+            background-image: radial-gradient(#334155 30%, transparent 33%);
+            background-size: 10px 4rem;
+            background-position: 0 1rem;
+            opacity: 0.6;
+        }
+
+        /* Marker style titles */
+        h1 {
+            font-family: 'Permanent Marker', cursive;
+            color: #334155;
+            transform: rotate(-2deg);
+        }
+        
+        h2 {
+            font-family: 'Permanent Marker', cursive;
+            letter-spacing: 1px;
+        }
+
+        /* Highlighter effect */
+        .highlight {
+            background: linear-gradient(120deg, rgba(255,255,0,0) 0%, rgba(255,255,0,0) 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+            border-radius: 4px;
+        }
+        .highlight-pink { background-image: linear-gradient(120deg, #fbcfe8 0%, #fbcfe8 100%); }
+        .highlight-blue { background-image: linear-gradient(120deg, #bae6fd 0%, #bae6fd 100%); }
+        .highlight-yellow { background-image: linear-gradient(120deg, #fde047 0%, #fde047 100%); }
+        .highlight-green { background-image: linear-gradient(120deg, #bbf7d0 0%, #bbf7d0 100%); }
+        .highlight-purple { background-image: linear-gradient(120deg, #e9d5ff 0%, #e9d5ff 100%); }
+
+        /* Sticker Card Style */
+        .sticker-card {
+            background: white;
+            padding: 1.25rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 3px 3px 5px rgba(0,0,0,0.1);
+            transform: rotate(var(--rotation));
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sticker-card:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            box-shadow: 10px 10px 15px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        /* Washi Tape */
+        .tape {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 80px;
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.6);
+            border-left: 2px dashed rgba(0,0,0,0.1);
+            border-right: 2px dashed rgba(0,0,0,0.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            opacity: 0.7;
+        }
+        .tape.pink { background-color: rgba(244, 114, 182, 0.4); }
+        .tape.blue { background-color: rgba(96, 165, 250, 0.4); }
+        .tape.yellow { background-color: rgba(250, 204, 21, 0.4); }
+        .tape.green { background-color: rgba(74, 222, 128, 0.4); }
+        .tape.purple { background-color: rgba(192, 132, 252, 0.4); }
+
+        /* App Icons */
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: #fff;
+            padding: 2px;
+        }
+
+        /* Doodle SVG */
+        .doodle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .doodle path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: draw 2s ease-out forwards;
+        }
+
+        @keyframes draw {
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes floatPaper {
+            0%, 100% { transform: translateY(0) rotateX(0deg); }
+            50% { transform: translateY(-15px) rotateX(1deg); }
+        }
+
+        /* Scroll Animation */
+        .hand-drawn-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .hand-drawn-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* List Styles for Pros/Cons */
+        .pros-cons-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .pros-cons-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            font-size: 1.5rem;
+            line-height: 1.2rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="paper-container" id="paperContainer">
+        <div class="notebook-paper" id="notebookPaper">
+            
+            <!-- HEADER -->
+            <header class="text-center mb-16 relative">
+                <!-- Star Doodle -->
+                <svg class="doodle absolute -top-4 right-10 w-24 h-24 text-yellow-400 opacity-80" viewBox="0 0 100 100">
+                    <path fill="none" stroke="currentColor" stroke-width="3" d="M50 0 L61 35 L98 35 L68 57 L79 91 L50 70 L21 91 L32 57 L2 35 L39 35 Z" />
+                </svg>
+
+                <h1 class="text-6xl md:text-7xl mb-6 relative inline-block">
+                    AI APPS TO
+                    <br>
+                    <span class="text-teal-600">LEARN ENGLISH</span>
+                    <!-- Underline Doodle -->
+                    <svg class="absolute -bottom-4 left-0 w-full h-4 text-teal-500" viewBox="0 0 200 9" preserveAspectRatio="none">
+                        <path d="M2.00025 7.15576C71.1895 -0.428384 125.795 3.06456 197.989 3.82138" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </h1>
+                <p class="text-2xl text-slate-500 mt-4 rotate-1 font-semibold">
+                   This work was developed by the team composed of Cortes Tellez, Resendiz Villegas, Salazar Cano, and Sanchez Rivas📚
+                </p>
+            </header>
+
+            <!-- SPEAKING SECTION -->
+            <section class="mb-14 hand-drawn-reveal">
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <span class="text-4xl filter drop-shadow-md">🗣️</span>
+                    <h2 class="text-4xl text-pink-600 highlight highlight-pink px-2">SPEAKING</h2>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- ELSA -->
+                    <article class="sticker-card" style="--rotation: -1.5deg;">
+                        <div class="tape pink"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/elsaspeak.com" onerror="this.src='https://ui-avatars.com/api/?name=ELSA&background=0D8ABC&color=fff'" class="app-icon" alt="ELSA">
+                            <h3 class="text-2xl font-bold text-slate-800">ELSA Speak</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Helps you practice pronunciation with AI.</p>
+                        <div class="mt-auto bg-pink-50 p-2 rounded-lg border border-pink-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> You say a sentence → the app shows your mistakes and how to say it better.</p>
+                        </div>
+                    </article>
+
+                    <!-- Duolingo -->
+                    <article class="sticker-card" style="--rotation: 1.5deg;">
+                        <div class="tape pink"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/duolingo.com" onerror="this.src='https://ui-avatars.com/api/?name=Duo&background=58CC02&color=fff'" class="app-icon" alt="Duolingo">
+                            <h3 class="text-2xl font-bold text-slate-800">Duolingo</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Gives short speaking exercises.</p>
+                        <div class="mt-auto bg-green-50 p-2 rounded-lg border border-green-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> You repeat small phrases and the app checks if your voice is correct.</p>
+                        </div>
+                    </article>
+
+                    <!-- Speak -->
+                    <article class="sticker-card" style="--rotation: -1deg;">
+                        <div class="tape pink"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/speak.com" onerror="this.src='https://ui-avatars.com/api/?name=Speak&background=7C3AED&color=fff'" class="app-icon" alt="Speak">
+                            <h3 class="text-2xl font-bold text-slate-800">Speak (AI Tutor)</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Lets you talk with an AI tutor like a real conversation.</p>
+                        <div class="mt-auto bg-purple-50 p-2 rounded-lg border border-purple-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> You talk about your day → the app answers and corrects your speaking.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- LISTENING SECTION -->
+            <section class="mb-14 hand-drawn-reveal">
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <span class="text-4xl filter drop-shadow-md">👂</span>
+                    <h2 class="text-4xl text-orange-600 highlight highlight-yellow px-2">LISTENING</h2>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- YouGlish -->
+                    <article class="sticker-card" style="--rotation: 1deg;">
+                        <div class="tape yellow"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/youglish.com" onerror="this.src='https://ui-avatars.com/api/?name=You&background=DC2626&color=fff'" class="app-icon" alt="YouGlish">
+                            <h3 class="text-2xl font-bold text-slate-800">YouGlish</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Shows real videos where people say a word or sentence.</p>
+                        <div class="mt-auto bg-red-50 p-2 rounded-lg border border-red-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Search a word → you hear it used in real contexts.</p>
+                        </div>
+                    </article>
+
+                    <!-- ELLLO -->
+                    <article class="sticker-card" style="--rotation: -1deg;">
+                        <div class="tape yellow"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/elllo.org" onerror="this.src='https://ui-avatars.com/api/?name=Elllo&background=EA580C&color=fff'" class="app-icon" alt="ELLLO">
+                            <h3 class="text-2xl font-bold text-slate-800">ELLLO</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Short audio clips from many English speakers.</p>
+                        <div class="mt-auto bg-orange-50 p-2 rounded-lg border border-orange-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Listen to a story → answer simple questions.</p>
+                        </div>
+                    </article>
+
+                    <!-- BBC -->
+                    <article class="sticker-card" style="--rotation: 1.5deg;">
+                        <div class="tape yellow"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/BBC_Learning_English_Logo_2021.svg" onerror="this.src='https://ui-avatars.com/api/?name=BBC&background=B91C1C&color=fff'" class="app-icon" alt="BBC">
+                            <h3 class="text-2xl font-bold text-slate-800 leading-tight">BBC Learning English App</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Daily audios and videos with clear English.</p>
+                        <div class="mt-auto bg-red-50 p-2 rounded-lg border border-red-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Watch a 1-minute lesson → learn new vocabulary.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- READING SECTION -->
+            <section class="mb-14 hand-drawn-reveal">
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <span class="text-4xl filter drop-shadow-md">📖</span>
+                    <h2 class="text-4xl text-yellow-600 highlight highlight-yellow px-2">READING</h2>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- LingQ -->
+                    <article class="sticker-card" style="--rotation: -1.5deg;">
+                        <div class="tape blue"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/lingq.com" onerror="this.src='https://ui-avatars.com/api/?name=L&background=14B8A6&color=fff'" class="app-icon" alt="LingQ">
+                            <h3 class="text-2xl font-bold text-slate-800">LingQ</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Lets you read texts and save new words.</p>
+                        <div class="mt-auto bg-teal-50 p-2 rounded-lg border border-teal-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Read a story → click a word → get meaning.</p>
+                        </div>
+                    </article>
+
+                    <!-- Duolingo Stories -->
+                    <article class="sticker-card" style="--rotation: 1deg;">
+                        <div class="tape blue"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/duolingo.com" onerror="this.src='https://ui-avatars.com/api/?name=Duo&background=58CC02&color=fff'" class="app-icon" alt="Duolingo">
+                            <h3 class="text-2xl font-bold text-slate-800">Duolingo Stories</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Short stories for beginner and intermediate levels.</p>
+                        <div class="mt-auto bg-green-50 p-2 rounded-lg border border-green-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Read a fun story → answer small questions.</p>
+                        </div>
+                    </article>
+
+                    <!-- ReadTheory -->
+                    <article class="sticker-card" style="--rotation: -0.5deg;">
+                        <div class="tape blue"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/readtheory.org" onerror="this.src='https://ui-avatars.com/api/?name=RT&background=3B82F6&color=fff'" class="app-icon" alt="ReadTheory">
+                            <h3 class="text-2xl font-bold text-slate-800">ReadTheory</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Gives reading texts with simple quizzes.</p>
+                        <div class="mt-auto bg-blue-50 p-2 rounded-lg border border-blue-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Read a paragraph → choose the correct answer.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- WRITING SECTION -->
+            <section class="mb-14 hand-drawn-reveal">
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <span class="text-4xl filter drop-shadow-md">✍️</span>
+                    <h2 class="text-4xl text-teal-600 highlight highlight-green px-2">WRITING</h2>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Grammarly -->
+                    <article class="sticker-card" style="--rotation: 1.5deg;">
+                        <div class="tape green"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/grammarly.com" onerror="this.src='https://ui-avatars.com/api/?name=G&background=10B981&color=fff'" class="app-icon" alt="Grammarly">
+                            <h3 class="text-2xl font-bold text-slate-800">Grammarly</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Fixes grammar, spelling, and style.</p>
+                        <div class="mt-auto bg-emerald-50 p-2 rounded-lg border border-emerald-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> Write a paragraph → the app shows errors and better options.</p>
+                        </div>
+                    </article>
+
+                    <!-- ChatGPT -->
+                    <article class="sticker-card" style="--rotation: -1deg;">
+                        <div class="tape green"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/openai.com" onerror="this.src='https://ui-avatars.com/api/?name=AI&background=10A37F&color=fff'" class="app-icon bg-black" alt="ChatGPT">
+                            <h3 class="text-2xl font-bold text-slate-800">ChatGPT</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Helps you write, correct texts, and practice English.</p>
+                        <div class="mt-auto bg-teal-50 p-2 rounded-lg border border-teal-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> You write a small text → ChatGPT corrects it and explains mistakes.</p>
+                        </div>
+                    </article>
+
+                    <!-- QuillBot -->
+                    <article class="sticker-card" style="--rotation: 1deg;">
+                        <div class="tape green"></div>
+                        <div class="flex items-center gap-3 mb-3 border-b border-dashed border-slate-200 pb-2">
+                            <img src="https://logo.clearbit.com/quillbot.com" onerror="this.src='https://ui-avatars.com/api/?name=QB&background=4ADE80&color=fff'" class="app-icon" alt="QuillBot">
+                            <h3 class="text-2xl font-bold text-slate-800">QuillBot</h3>
+                        </div>
+                        <p class="text-lg leading-snug mb-3 text-slate-700"><strong>Use:</strong> Rewrites sentences in clear and simple English.</p>
+                        <div class="mt-auto bg-green-50 p-2 rounded-lg border border-green-100">
+                            <p class="text-slate-600 text-base"><strong>Example:</strong> You paste a sentence → the app gives a better version.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- USE OF ENGLISH SECTION -->
+            <section class="mb-14 hand-drawn-reveal">
+                <div class="flex items-center gap-3 mb-6 pl-2">
+                    <span class="text-4xl filter drop-shadow-md">🧠</span>
+                    <h2 class="text-4xl text-indigo-600 highlight highlight-purple px-2">USE OF ENGLISH</h2>
+                </div>
+                
+                <div class="bg-white border-2 border-indigo-200 rounded-lg p-6 shadow-sm rotate-[-1deg] relative">
+                    <div class="tape purple"></div>
+                    <div class="grid gap-6">
+                        <!-- Item 1 -->
+                        <div class="flex items-start gap-4 border-b border-indigo-100 pb-4">
+                            <div class="text-3xl mt-1">📘</div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-indigo-800">English Grammar in Use App</h3>
+                                <p class="text-xl text-slate-700"><strong>Use:</strong> Helps you practice basic grammar.</p>
+                                <p class="text-slate-500 text-base mt-1"><strong>Example:</strong> You learn a rule → you do a short exercise.</p>
+                            </div>
+                        </div>
+                        <!-- Item 2 -->
+                        <div class="flex items-start gap-4 border-b border-indigo-100 pb-4">
+                            <div class="text-3xl mt-1">🎮</div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-indigo-800">Johnny Grammar’s Word Challenge</h3>
+                                <p class="text-xl text-slate-700"><strong>Use:</strong> Lets you practice grammar and vocabulary with quick games.</p>
+                                <p class="text-slate-500 text-base mt-1"><strong>Example:</strong> You answer fast questions → the app shows if you are right or wrong.</p>
+                            </div>
+                        </div>
+                        <!-- Item 3 -->
+                        <div class="flex items-start gap-4">
+                            <div class="text-3xl mt-1">🇬🇧</div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-indigo-800">LearnEnglish Grammar (British Council)</h3>
+                                <p class="text-xl text-slate-700"><strong>Use:</strong> Gives easy grammar exercises for all levels.</p>
+                                <p class="text-slate-500 text-base mt-1"><strong>Example:</strong> You choose a topic → do the activity → check your score.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROS & CONS (Post-it style) -->
+            <section class="grid md:grid-cols-2 gap-8 pb-10 hand-drawn-reveal">
+                <!-- Advantages -->
+                <div class="bg-green-100 p-6 shadow-lg rotate-[-2deg] relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-32 h-8 bg-green-200 opacity-60 rotate-2"></div> <!-- Tape -->
+                    <h3 class="text-3xl font-bold text-green-700 mb-4 border-b-2 border-green-300 pb-2">✅ ADVANTAGES</h3>
+                    <ul class="pros-cons-list text-xl text-green-900 leading-relaxed">
+                        <li>Personal learning.</li>
+                        <li>You can practice anytime.</li>
+                        <li>Fast correction.</li>
+                        <li>Improve speaking and listening.</li>
+                        <li>Fun and easy to use.</li>
+                    </ul>
+                </div>
+
+                <!-- Disadvantages -->
+                <div class="bg-rose-100 p-6 shadow-lg rotate-[2deg] relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-32 h-8 bg-rose-200 opacity-60 rotate-[-1deg]"></div> <!-- Tape -->
+                    <h3 class="text-3xl font-bold text-rose-700 mb-4 border-b-2 border-rose-300 pb-2">❌ DISADVANTAGES</h3>
+                    <ul class="pros-cons-list text-xl text-rose-900 leading-relaxed">
+                        <li>Need internet for many tools.</li>
+                        <li>You may depend too much on technology.</li>
+                        <li>Not a full replacement for a real teacher.</li>
+                        <li>Some features require payment.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        const paper = document.querySelector('#notebookPaper');
+
+        // Physics: Tilt paper based on mouse position
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            // Calculate rotation degrees (limited range for subtlety)
+            const rotateY = (x - 0.5) * 8; 
+            const rotateX = (0.5 - y) * 8; 
+
+            paper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        // Scroll Observer for "Drawing" elements as they appear
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.hand-drawn-reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
